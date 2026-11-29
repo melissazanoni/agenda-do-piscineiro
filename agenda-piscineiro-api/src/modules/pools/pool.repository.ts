@@ -8,7 +8,6 @@ const POOL_COLUMNS = [
   'has_heating', 'has_ozone_treatment', 'has_waterfall', 'has_hydromassage',
   'has_led_lighting', 'has_infinity_edge', 'has_timer', 'has_uv_treatment',
 ] as const;
-// Colunas gravadas a partir do formulário (nomes fixos, sem entrada do usuário)
 
 const SELECT_POOL = `
   SELECT p.pool_id, p.customer_id, c.name AS customer_name,
@@ -63,11 +62,17 @@ export async function updatePool(db: Db, id: number, addressId: number, data: Po
   );
 }
 
+/** Verifica se a piscina possui serviços agendados (permite excluir se tiver apenas concluídos ou cancelados). */
 export async function poolHasServices(db: Db, id: number): Promise<boolean> {
-  const { rowCount } = await db.query('SELECT 1 FROM services WHERE pool_id = $1 LIMIT 1', [id]);
+  const { rowCount } = await db.query(
+    `SELECT 1 FROM services WHERE pool_id = $1 AND status = 'agendado' LIMIT 1`,
+    [id],
+  );
   return (rowCount ?? 0) > 0;
 }
 
+/** Remove o histórico de serviços (concluídos/cancelados) antes de excluir a piscina para liberar a FK. */
 export async function deletePool(db: Db, id: number): Promise<void> {
+  await db.query('DELETE FROM services WHERE pool_id = $1', [id]);
   await db.query('DELETE FROM pools WHERE pool_id = $1', [id]);
 }
