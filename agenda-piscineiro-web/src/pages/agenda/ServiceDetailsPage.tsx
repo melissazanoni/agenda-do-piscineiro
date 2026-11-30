@@ -212,14 +212,12 @@ function CancelServicePanel({ service, onClose, onCancelled }: CancelPanelProps)
             <input type="radio" name="cancel_scope" checked={scope === 'single'} onChange={() => setScope('single')} />
             <span>
               <strong>Somente este atendimento ({formatDate(service.scheduled_date)})</strong>
-              <small>Para imprevistos, como chuva. As mensalidades não são alteradas.</small>
             </span>
           </label>
           <label className="radio cancel-panel__option">
             <input type="radio" name="cancel_scope" checked={scope === 'series'} onChange={() => setScope('series')} />
             <span>
               <strong>Toda a recorrência</strong>
-              <small>Cancela todos os atendimentos agendados e apaga os pagamentos pendentes.</small>
             </span>
           </label>
         </fieldset>
