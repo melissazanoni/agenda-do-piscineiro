@@ -6,7 +6,7 @@ import { CustomerPicker } from '../../components/CustomerPicker';
 import {
   InstallmentsEditor, moneyInput, rowAmount, validateRows, type InstallmentRow,
 } from '../../components/InstallmentsEditor';
-import { Alert, DateField, Field, Loading, RadioGroup, SelectField } from '../../components/ui';
+import { Alert, DateField, Field, Loading, RadioGroup, SelectField, TimeField } from '../../components/ui';
 import { useSubmit } from '../../hooks/useForm';
 import { FREQUENCY_LABELS, formatDate, formatMoney, parseMoney, plural, todayIso } from '../../utils/format';
 
@@ -267,9 +267,9 @@ export function ServiceFormPage() {
         />
 
         <div className="row row-2" style={{ alignItems: 'start' }}>
-          <Field
-            label="Horário" name="scheduled_time" type="time"
-            value={time} onChange={(e) => setTime(e.target.value)} error={fieldErrors.scheduled_time}
+          <TimeField
+            label="Horário (24h)" name="scheduled_time"
+            value={time} onChange={setTime} error={fieldErrors.scheduled_time}
           />
           <div style={{ paddingTop: 4 }}>
             <RadioGroup<Kind>

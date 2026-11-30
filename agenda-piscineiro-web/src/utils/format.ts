@@ -38,6 +38,23 @@ export function parseBrDate(text: string): string {
   return toIsoDate(d) === iso ? iso : '';
 }
 
+/** Máscara de horário (24h) enquanto digita: 1430 -> 14:30; 7:05 -> 07:05 */
+export function maskTime(text: string): string {
+  const padded = /^\d:/.test(text) ? `0${text}` : text; // hora com 1 dígito seguida de ':'
+  const d = padded.replace(/\D/g, '').slice(0, 4);
+  return d.length > 2 ? `${d.slice(0, 2)}:${d.slice(2)}` : d;
+}
+
+/** '14:30' -> '14:30' (24h); '8' ou '08' -> '08:00'; '' se inválido (ex.: 25:00, 14:75) */
+export function parseTime(text: string): string {
+  const m = /^(\d{1,2})(?::(\d{2}))?$/.exec(text.trim());
+  if (!m) return '';
+  const h = Number(m[1]);
+  const min = Number(m[2] ?? '0');
+  if (h > 23 || min > 59) return '';
+  return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+}
+
 const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho',
   'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const WEEKDAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];

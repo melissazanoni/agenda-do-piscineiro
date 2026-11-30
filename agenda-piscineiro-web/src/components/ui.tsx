@@ -1,6 +1,6 @@
 // Componentes visuais reutilizados em várias telas.
 import { useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
-import { formatDate, maskDate, parseBrDate } from '../utils/format';
+import { formatDate, maskDate, maskTime, parseBrDate, parseTime } from '../utils/format';
 
 // ---------- Campo de texto com rótulo e erro ----------
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
@@ -102,6 +102,73 @@ export function DateField({ label, hideLabel, name, value, onChange, min, max, e
           onChange={(e) => { setText(e.target.value ? formatDate(e.target.value) : ''); setLocalError(undefined); emit(e.target.value); }}
         />
       </div>
+      {shownError && <span className="field-error">{shownError}</span>}
+    </div>
+  );
+}
+
+// ---------- Campo de horário (sempre 24h, HH:MM, independente do idioma do navegador) ----------
+type TimeFieldProps = {
+  label: string;
+  name: string;
+  /** Valor no formato da API: 'HH:MM' ('' se vazio ou inválido). */
+  value: string;
+  onChange: (time: string) => void;
+  error?: string;
+  required?: boolean;
+  disabled?: boolean;
+  className?: string;
+};
+
+export function TimeField({ label, name, value, onChange, error, required, disabled, className }: TimeFieldProps) {
+  const [text, setText] = useState(value);
+  const [localError, setLocalError] = useState<string | undefined>();
+  const lastEmitted = useRef(value);
+
+  // Valor alterado de fora (ex.: carregamento na edição)
+  useEffect(() => {
+    if (value !== lastEmitted.current) {
+      lastEmitted.current = value;
+      setText(value);
+      setLocalError(undefined);
+    }
+  }, [value]);
+
+  const emit = (time: string) => {
+    lastEmitted.current = time;
+    onChange(time);
+  };
+
+  const handleText = (raw: string) => {
+    const masked = maskTime(raw);
+    setText(masked);
+    setLocalError(undefined);
+    emit(masked.length === 5 ? parseTime(masked) : '');
+  };
+
+  // Completa o que foi digitado pela metade: 8 -> 08:00, 14 -> 14:00
+  const handleBlur = () => {
+    if (!text) return;
+    const parsed = parseTime(text);
+    if (!parsed) {
+      setLocalError('Horário inválido (use HH:MM, de 00:00 a 23:59).');
+      emit('');
+      return;
+    }
+    setText(parsed);
+    emit(parsed);
+  };
+
+  const shownError = localError ?? error;
+  return (
+    <div className={`field ${className ?? ''}`}>
+      <label className="label" htmlFor={name}>{label}</label>
+      <input
+        id={name} name={name} type="text" inputMode="numeric" placeholder="HH:MM" maxLength={5}
+        autoComplete="off" required={required} disabled={disabled}
+        className={`input ${shownError ? 'input--error' : ''}`} aria-invalid={Boolean(shownError)}
+        value={text} onChange={(e) => handleText(e.target.value)} onBlur={handleBlur}
+      />
       {shownError && <span className="field-error">{shownError}</span>}
     </div>
   );
