@@ -290,6 +290,7 @@ CREATE TABLE public.services (
     status public.service_status_enum DEFAULT 'agendado'::public.service_status_enum NOT NULL,
     execution_date date,
     series_id integer,
+    cancellation_reason character varying(500),
     CONSTRAINT services_recurrence_months_check CHECK ((recurrence_months > 0))
 );
 

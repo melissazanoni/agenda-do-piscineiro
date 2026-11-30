@@ -8,7 +8,7 @@ const SELECT_SERVICE = `
          s.pool_id, p.description AS pool_description, p.filter_type,
          s.scheduled_date, to_char(s.scheduled_time, 'HH24:MI') AS scheduled_time,
          s.description, s.recurrence, s.recurrence_frequency, s.recurrence_months,
-         s.status, s.execution_date, s.series_id,
+         s.status, s.execution_date, s.series_id, s.cancellation_reason,
          ${addressJson('a')} AS address
   FROM services s
   JOIN customers c ON c.customer_id = s.customer_id
@@ -152,8 +152,41 @@ export async function concludeService(db: Db, id: number, executionDate: string)
   await db.query(`UPDATE services SET status = 'concluido', execution_date = $2 WHERE service_id = $1`, [id, executionDate]);
 }
 
-export async function cancelService(db: Db, id: number): Promise<void> {
-  await db.query(`UPDATE services SET status = 'cancelado' WHERE service_id = $1`, [id]);
+/** RN05 - Cancela um atendimento. Com deletePendingCharges, apaga também as cobranças pendentes dele. */
+export async function cancelService(
+  db: Db, id: number, reason: string | null, deletePendingCharges: boolean,
+): Promise<{ cancelled_services: number; deleted_charges: number }> {
+  await db.query(
+    `UPDATE services SET status = 'cancelado', cancellation_reason = $2 WHERE service_id = $1`,
+    [id, reason],
+  );
+  if (!deletePendingCharges) return { cancelled_services: 1, deleted_charges: 0 };
+  const { rowCount } = await db.query(
+    `DELETE FROM charges WHERE service_id = $1 AND payment_status = 'pendente'`,
+    [id],
+  );
+  return { cancelled_services: 1, deleted_charges: rowCount ?? 0 };
+}
+
+/**
+ * RN05 - Cancela todos os atendimentos agendados de uma série recorrente e apaga
+ * as mensalidades pendentes da série (as pagas e os atendimentos concluídos ficam no histórico).
+ */
+export async function cancelSeries(
+  db: Db, seriesId: number, reason: string | null,
+): Promise<{ cancelled_services: number; deleted_charges: number }> {
+  const services = await db.query(
+    `UPDATE services SET status = 'cancelado', cancellation_reason = $2
+     WHERE series_id = $1 AND status = 'agendado'`,
+    [seriesId, reason],
+  );
+  const charges = await db.query(
+    `DELETE FROM charges
+     WHERE payment_status = 'pendente'
+       AND service_id IN (SELECT service_id FROM services WHERE series_id = $1)`,
+    [seriesId],
+  );
+  return { cancelled_services: services.rowCount ?? 0, deleted_charges: charges.rowCount ?? 0 };
 }
 
 export async function deleteService(db: Db, id: number): Promise<void> {

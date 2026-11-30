@@ -75,6 +75,8 @@ export type Service = {
   recurrence_months: number | null;
   status: ServiceStatus;
   execution_date: string | null;
+  series_id: number | null;
+  cancellation_reason: string | null;
   address: Address;
 };
 

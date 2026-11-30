@@ -87,6 +87,20 @@ export const concludeServiceSchema = z.object({
   execution_date: dateString.optional(),
 });
 
+/**
+ * Cancelamento (RN05).
+ * scope (só para serviço recorrente):
+ *   "single" -> cancela só este atendimento e mantém as mensalidades (ex.: chuva);
+ *   "series" -> cancela todos os atendimentos agendados da série e apaga as mensalidades pendentes.
+ */
+export const CANCEL_SCOPES = ['single', 'series'] as const;
+export const cancelServiceSchema = z.object({
+  scope: z.enum(CANCEL_SCOPES).default('single'),
+  reason: z.string().trim().max(500, 'O motivo pode ter no máximo 500 caracteres.').optional()
+    .transform((v) => v || null),
+});
+export type CancelServiceInput = z.infer<typeof cancelServiceSchema>;
+
 export const serviceListQuery = z.object({
   status: z.enum(SERVICE_STATUS).optional(),
   customer_id: z.coerce.number().int().positive().optional(),

@@ -100,8 +100,14 @@ export const servicesApi = {
     api<Service>(`/services/${id}`, 'PUT', data),
   charges: (id: number) => api<Charge[]>(`/services/${id}/charges`),
   conclude: (id: number) => api<Service>(`/services/${id}/conclude`, 'PATCH', {}),
-  cancel: (id: number) => api<Service>(`/services/${id}/cancel`, 'PATCH', {}),
+  cancel: (id: number, data: CancelServiceInput) =>
+    api<CancelServiceResult>(`/services/${id}/cancel`, 'PATCH', data),
 };
+
+/** scope (recorrente): "single" = só este atendimento; "series" = toda a recorrência */
+export type CancelScope = 'single' | 'series';
+export type CancelServiceInput = { scope: CancelScope; reason?: string };
+export type CancelServiceResult = { service: Service; cancelled_services: number; deleted_charges: number };
 
 // ---------- Cobranças ----------
 export type ChargeInput = {

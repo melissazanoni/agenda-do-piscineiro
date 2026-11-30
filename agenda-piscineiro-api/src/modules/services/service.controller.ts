@@ -10,7 +10,7 @@ import { buildInstallments, serviceForInstallment } from './payments';
 import { generateOccurrences } from './recurrence';
 import * as repo from './service.repository';
 import {
-  concludeServiceSchema, createServiceSchema, paymentPreviewSchema, serviceListQuery, updateServiceSchema, upcomingQuery,
+  cancelServiceSchema, concludeServiceSchema, createServiceSchema, paymentPreviewSchema, serviceListQuery, updateServiceSchema, upcomingQuery,
 } from './service.schemas';
 
 const notFound = () => new AppError('Serviço não encontrado.', 404);
@@ -189,15 +189,26 @@ export async function conclude(req: Request, res: Response): Promise<void> {
   res.json(await repo.findServiceById(pool, req.userId!, id));
 }
 
-/** RN05 - Cancelar serviço */
+/**
+ * RN05 - Cancelar serviço: PATCH /services/:id/cancel { scope?, reason? }
+ * - Avulso: cancela e apaga a cobrança pendente dele.
+ * - Recorrente, scope "single": cancela só este atendimento e mantém as mensalidades.
+ * - Recorrente, scope "series": cancela os atendimentos agendados da série e apaga as mensalidades pendentes.
+ */
 export async function cancel(req: Request, res: Response): Promise<void> {
   const id = parseId(req.params.id);
+  const { scope, reason } = cancelServiceSchema.parse(req.body ?? {});
   const current = await getServiceOr404(req.userId!, id);
   if (current.status !== 'agendado') {
     throw new AppError('Só é possível cancelar serviços com status "agendado".', 400);
   }
-  await repo.cancelService(pool, id);
-  res.json(await repo.findServiceById(pool, req.userId!, id));
+
+  const result = await withTransaction((tx) => {
+    if (current.series_id === null) return repo.cancelService(tx, id, reason, true);
+    if (scope === 'series') return repo.cancelSeries(tx, current.series_id, reason);
+    return repo.cancelService(tx, id, reason, false);
+  });
+  res.json({ service: await repo.findServiceById(pool, req.userId!, id), ...result });
 }
 
 /** Excluir serviço (concluídos ficam no histórico) */
