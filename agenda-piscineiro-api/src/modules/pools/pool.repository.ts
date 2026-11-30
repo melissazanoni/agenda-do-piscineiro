@@ -71,8 +71,9 @@ export async function poolHasServices(db: Db, id: number): Promise<boolean> {
   return (rowCount ?? 0) > 0;
 }
 
-/** Remove o histórico de serviços (concluídos/cancelados) antes de excluir a piscina para liberar a FK. */
+/** Remove as cobranças dos serviços e o histórico de serviços (concluídos/cancelados) antes de excluir a piscina. */
 export async function deletePool(db: Db, id: number): Promise<void> {
+  await db.query('DELETE FROM charges WHERE service_id IN (SELECT service_id FROM services WHERE pool_id = $1)', [id]);
   await db.query('DELETE FROM services WHERE pool_id = $1', [id]);
   await db.query('DELETE FROM pools WHERE pool_id = $1', [id]);
 }

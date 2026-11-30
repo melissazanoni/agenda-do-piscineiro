@@ -68,7 +68,7 @@ export async function update(req: Request, res: Response): Promise<void> {
   res.json(await repo.findPoolById(pool, req.userId!, id));
 }
 
-/** RF04 / RN10 - Excluir piscina somente se não houver serviços vinculados */
+/** RF04 / RN10 - Excluir piscina somente se não houver serviços agendados (concluídos/cancelados são apagados junto) */
 export async function remove(req: Request, res: Response): Promise<void> {
   const id = parseId(req.params.id);
 
@@ -76,7 +76,7 @@ export async function remove(req: Request, res: Response): Promise<void> {
     const current = await repo.findPoolAddressInfo(tx, req.userId!, id);
     if (!current) throw notFound();
     if (await repo.poolHasServices(tx, id)) {
-      throw new AppError('Não é possível excluir a piscina: existem serviços vinculados a ela.', 409);
+      throw new AppError('Não é possível excluir a piscina: existem serviços agendados para ela. Conclua ou cancele esses serviços antes.', 409);
     }
     await repo.deletePool(tx, id);
     await deleteOrphanAddresses(tx, [current.address_id]);

@@ -76,13 +76,9 @@ export async function customerHasServices(db: Db, id: number): Promise<boolean> 
   return (rowCount ?? 0) > 0;
 }
 
-export async function customerHasCharges(db: Db, id: number): Promise<boolean> {
-  const { rowCount } = await db.query('SELECT 1 FROM charges WHERE customer_id = $1 LIMIT 1', [id]);
-  return (rowCount ?? 0) > 0;
-}
-
-/** Remove o histórico de serviços (concluídos/cancelados) antes de excluir o cliente para liberar a FK. */
+/** Remove as cobranças e o histórico de serviços (concluídos/cancelados) antes de excluir o cliente, para liberar as FKs. */
 export async function deleteCustomer(db: Db, id: number): Promise<void> {
+  await db.query('DELETE FROM charges WHERE customer_id = $1', [id]);
   await db.query('DELETE FROM services WHERE customer_id = $1', [id]);
   await db.query('DELETE FROM customers WHERE customer_id = $1', [id]); // piscinas apagadas em cascata
 }
