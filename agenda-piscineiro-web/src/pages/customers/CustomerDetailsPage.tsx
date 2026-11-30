@@ -1,4 +1,4 @@
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { customersApi, poolsApi } from '../../api/endpoints';
 import type { Pool } from '../../api/types';
 import { Alert, Empty, Loading } from '../../components/ui';
@@ -8,6 +8,9 @@ import { useLoad } from '../../hooks/useLoad';
 import {
   FILTER_TYPE_LABELS, POOL_TYPE_LABELS, formatDecimal, formatDocument, getFilterReplacementStatus,
 } from '../../utils/format';
+import { CustomerServicesTab } from './CustomerServicesTab';
+
+type Tab = 'piscinas' | 'servicos';
 
 /** Figma: "2.2.2 - Dados Cliente" */
 export function CustomerDetailsPage() {
@@ -17,6 +20,9 @@ export function CustomerDetailsPage() {
   const customer = useLoad(() => customersApi.get(id), [id]);
   const pools = useLoad(() => customersApi.pools(id), [id]);
   const action = useSubmit();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab: Tab = searchParams.get('aba') === 'servicos' ? 'servicos' : 'piscinas';
+  const selectTab = (t: Tab) => setSearchParams(t === 'piscinas' ? {} : { aba: t }, { replace: true });
 
   if (customer.loading) return <div className="page page--narrow"><Loading /></div>;
   const c = customer.data;
@@ -76,53 +82,72 @@ export function CustomerDetailsPage() {
 
       <div style={{ marginTop: 16 }}><Alert>{action.error}</Alert></div>
 
-      <h2 className="title-md" style={{ marginTop: 56 }}>Piscinas</h2>
-      <Link to={`/clientes/${id}/piscinas/nova`} className="btn btn--aqua" style={{ marginTop: 16, padding: '0 13px', borderRadius: 12 }}>
-        Nova Piscina
-      </Link>
-
-      <div className="pool-list">
-        {pools.loading ? (
-          <Loading />
-        ) : pools.data?.length === 0 ? (
-          <Empty>Nenhuma piscina cadastrada para este cliente.</Empty>
-        ) : (
-          pools.data?.map((p, index) => {
-            const filterType = p.filter_type ?? 'areia';
-            return (
-              <article key={p.pool_id} className="card pool-card">
-                <span className="pool-card__index">{String(index + 1).padStart(2, '0')}</span>
-                <div className="pool-card__body">
-                  <h3 className="pool-card__title">{p.description}</h3>
-                  <p className="pool-card__address">
-                    {p.uses_customer_address
-                      ? 'Endereço Padrão'
-                      : `Endereço alternativo: ${p.address.street}${p.address.number ? `, ${p.address.number}` : ''}`}
-                  </p>
-                  <div className="pool-card__specs">
-                    <span>Tipo: {POOL_TYPE_LABELS[p.pool_type]} · Filtro: {FILTER_TYPE_LABELS[filterType]}</span>
-                    {p.length !== null && p.width !== null && (
-                      <span>Tamanho: {formatDecimal(p.length)} × {formatDecimal(p.width)} m</span>
-                    )}
-                    {p.depth !== null && <span>Profundidade: {formatDecimal(p.depth)} m</span>}
-                    {p.volume !== null && <span>Volume: {formatDecimal(p.volume)} m³</span>}
-                    <span>{getFilterReplacementStatus(filterType, p.last_sand_change)}</span>
-                  </div>
-                </div>
-                <div className="pool-card__actions">
-                  <button type="button" className="btn btn--outline-danger" style={{ width: 140, borderRadius: 10 }}
-                    onClick={() => removePool(p)} disabled={action.submitting}>
-                    Excluir piscina
-                  </button>
-                  <Link to={`/piscinas/${p.pool_id}/editar`} className="btn btn--white" style={{ width: 140, borderRadius: 12 }}>
-                    Editar piscina
-                  </Link>
-                </div>
-              </article>
-            );
-          })
-        )}
+      <div className="tabs" role="tablist" aria-label="Informações do cliente">
+        {([['piscinas', 'Piscinas'], ['servicos', 'Serviços']] as const).map(([key, label]) => (
+          <button
+            key={key} type="button" role="tab" id={`tab-${key}`} aria-controls={`panel-${key}`}
+            aria-selected={tab === key} className={`tabs__tab ${tab === key ? 'is-active' : ''}`}
+            onClick={() => selectTab(key)}
+          >
+            {label}
+          </button>
+        ))}
       </div>
+
+      {tab === 'servicos' ? (
+        <div role="tabpanel" id="panel-servicos" aria-labelledby="tab-servicos" className="tab-panel">
+          <CustomerServicesTab customerId={id} />
+        </div>
+      ) : (
+        <div role="tabpanel" id="panel-piscinas" aria-labelledby="tab-piscinas" className="tab-panel">
+          <Link to={`/clientes/${id}/piscinas/nova`} className="btn btn--aqua" style={{ padding: '0 13px', borderRadius: 12 }}>
+            Nova Piscina
+          </Link>
+
+          <div className="pool-list">
+            {pools.loading ? (
+              <Loading />
+            ) : pools.data?.length === 0 ? (
+              <Empty>Nenhuma piscina cadastrada para este cliente.</Empty>
+            ) : (
+              pools.data?.map((p, index) => {
+                const filterType = p.filter_type ?? 'areia';
+                return (
+                  <article key={p.pool_id} className="card pool-card">
+                    <span className="pool-card__index">{String(index + 1).padStart(2, '0')}</span>
+                    <div className="pool-card__body">
+                      <h3 className="pool-card__title">{p.description}</h3>
+                      <p className="pool-card__address">
+                        {p.uses_customer_address
+                          ? 'Endereço Padrão'
+                          : `Endereço alternativo: ${p.address.street}${p.address.number ? `, ${p.address.number}` : ''}`}
+                      </p>
+                      <div className="pool-card__specs">
+                        <span>Tipo: {POOL_TYPE_LABELS[p.pool_type]} · Filtro: {FILTER_TYPE_LABELS[filterType]}</span>
+                        {p.length !== null && p.width !== null && (
+                          <span>Tamanho: {formatDecimal(p.length)} × {formatDecimal(p.width)} m</span>
+                        )}
+                        {p.depth !== null && <span>Profundidade: {formatDecimal(p.depth)} m</span>}
+                        {p.volume !== null && <span>Volume: {formatDecimal(p.volume)} m³</span>}
+                        <span>{getFilterReplacementStatus(filterType, p.last_sand_change)}</span>
+                      </div>
+                    </div>
+                    <div className="pool-card__actions">
+                      <button type="button" className="btn btn--outline-danger" style={{ width: 140, borderRadius: 10 }}
+                        onClick={() => removePool(p)} disabled={action.submitting}>
+                        Excluir piscina
+                      </button>
+                      <Link to={`/piscinas/${p.pool_id}/editar`} className="btn btn--white" style={{ width: 140, borderRadius: 12 }}>
+                        Editar piscina
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })
+            )}
+          </div>
+        </div>
+      )}
 
       <Link to="/clientes" className="link back-link" style={{ display: 'inline-flex' }}>← Voltar para clientes</Link>
     </div>

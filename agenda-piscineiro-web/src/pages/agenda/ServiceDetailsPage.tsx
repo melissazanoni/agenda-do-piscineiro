@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { servicesApi, type CancelScope, type CancelServiceResult } from '../../api/endpoints';
 import type { Service } from '../../api/types';
 import { Alert, Loading } from '../../components/ui';
@@ -18,6 +18,7 @@ export function ServiceDetailsPage() {
   const flash = useFlash();
   const { data: service, setData, loading, error: loadError } = useLoad(() => servicesApi.get(id), [id]);
   const action = useSubmit();
+  const fromCustomer = useSearchParams()[0].get('origem') === 'cliente';
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelMessage, setCancelMessage] = useState<string | null>(null);
 
@@ -143,7 +144,13 @@ export function ServiceDetailsPage() {
         <p className="subtitle-sm" style={{ marginTop: 10 }}>O botão Concluir é liberado a partir do dia do serviço.</p>
       )}
 
-      <Link to="/agenda" className="link back-link" style={{ display: 'inline-flex', marginTop: 32 }}>← Voltar para a agenda</Link>
+      {fromCustomer ? (
+        <Link to={`/clientes/${service.customer_id}?aba=servicos`} className="link back-link" style={{ display: 'inline-flex', marginTop: 32 }}>
+          ← Voltar para o cliente
+        </Link>
+      ) : (
+        <Link to="/agenda" className="link back-link" style={{ display: 'inline-flex', marginTop: 32 }}>← Voltar para a agenda</Link>
+      )}
     </div>
   );
 }

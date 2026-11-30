@@ -56,9 +56,6 @@ export function PaymentsPage() {
           <h1 className="title-lg">Histórico Financeiro</h1>
           <p className="subtitle-sm">Consulte os pagamentos e cobranças de cada cliente.</p>
         </div>
-        <Link to="/pagamentos/novo" state={{ customerId }} className="btn btn--aqua" style={{ width: 248, fontSize: 15, marginTop: 13 }}>
-          Lançar Pagamento
-        </Link>
       </div>
 
       {flash && <div style={{ marginBottom: 20 }}><Alert type="success">{flash}</Alert></div>}
