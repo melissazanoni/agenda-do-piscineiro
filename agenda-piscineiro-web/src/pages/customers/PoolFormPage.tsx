@@ -96,7 +96,7 @@ export function PoolFormPage() {
     e.preventDefault();
     const errors: Record<string, string> = {};
     if (!poolType) errors.pool_type = 'Selecione o tipo da piscina.';
-    if (!customerType) errors.customer_type = 'Selecione o tipo de cliente.';
+    if (!customerType) errors.customer_type = 'Selecione o tipo de local.';
     if (Object.keys(errors).length) {
       setFieldErrors(errors);
       return;
@@ -206,7 +206,7 @@ export function PoolFormPage() {
         </fieldset>
 
         <SelectField
-          label="Tipo de cliente" name="customer_type" required placeholder="Selecione"
+          label="Tipo de local" name="customer_type" required placeholder="Selecione"
           value={customerType} onChange={(e) => setCustomerType(e.target.value as CustomerType)} error={f.customer_type}
           options={Object.entries(CUSTOMER_TYPE_LABELS).map(([value, label]) => ({ value, label }))}
         />
