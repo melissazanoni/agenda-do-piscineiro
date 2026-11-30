@@ -122,3 +122,64 @@
 }
 
 .soft-button:hover { background: #d6f6f4; }
+/* ---------- Responsividade (Mobile / Tablet) ---------- */
+@media (max-width: 900px) {
+  .topbar {
+    height: auto;
+    padding: 12px 0;
+  }
+
+  .topbar__inner {
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    padding: 0 16px;
+  }
+
+  .brand {
+    font-size: 20px;
+  }
+
+  .nav {
+    order: 3;
+    flex-basis: 100%;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .nav__link {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .user {
+    margin-left: auto;
+    gap: 10px;
+    font-size: 12px;
+  }
+
+  .page {
+    padding: 24px 16px 48px;
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .auth {
+    padding: 24px 16px;
+  }
+
+  .auth-card {
+    padding: 24px 20px;
+  }
+}
+
+@media (max-width: 420px) {
+  .nav { gap: 2px; justify-content: space-between; }
+  .nav__link { padding: 0 8px; font-size: 12px; }
+}
