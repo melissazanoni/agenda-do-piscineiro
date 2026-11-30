@@ -6,7 +6,7 @@ import { Alert, DateField, Field, Loading, RadioGroup, SelectField } from '../..
 import { useSubmit } from '../../hooks/useForm';
 import {
   CUSTOMER_TYPE_LABELS, FILTER_MAINTENANCE, FILTER_TYPE_LABELS, POOL_TYPE_LABELS,
-  formatDecimal, parseDecimal, todayIso,
+  decimalInput, formatDecimal, maskDecimal, parseDecimal, todayIso,
 } from '../../utils/format';
 
 const FEATURES: { key: keyof PoolFeatures; label: string }[] = [
@@ -65,10 +65,10 @@ export function PoolFormPage() {
           setPoolType(p.pool_type);
           setFilterType(p.filter_type ?? 'areia');
           setFeatures(Object.fromEntries(FEATURES.map((f) => [f.key, p[f.key]])) as PoolFeatures);
-          setLength(formatDecimal(p.length));
-          setWidth(formatDecimal(p.width));
-          setDepth(formatDecimal(p.depth));
-          setVolume(formatDecimal(p.volume));
+          setLength(decimalInput(p.length));
+          setWidth(decimalInput(p.width));
+          setDepth(decimalInput(p.depth));
+          setVolume(decimalInput(p.volume));
           setCustomerType(p.customer_type);
           setSandChange(p.last_sand_change ?? '');
           setAddressChoice(p.uses_customer_address ? 'customer' : 'other');
@@ -194,14 +194,14 @@ export function PoolFormPage() {
           </p>
           <div className="dimensions">
             <Field label="Comprimento" name="length" inputMode="decimal" value={length}
-              onChange={(e) => setLength(e.target.value)} error={f.length} />
+              onChange={(e) => setLength(maskDecimal(e.target.value))} error={f.length} />
             <Field label="Largura" name="width" inputMode="decimal" value={width}
-              onChange={(e) => setWidth(e.target.value)} error={f.width} />
+              onChange={(e) => setWidth(maskDecimal(e.target.value))} error={f.width} />
             <Field label="Profundidade" name="depth" inputMode="decimal" value={depth}
-              onChange={(e) => setDepth(e.target.value)} error={f.depth} />
+              onChange={(e) => setDepth(maskDecimal(e.target.value))} error={f.depth} />
             <Field label="Volume" name="volume" inputMode="decimal" value={volume}
               placeholder={computedVolume ? `${formatDecimal(computedVolume)} m³` : ''}
-              onChange={(e) => setVolume(e.target.value)} error={f.volume} />
+              onChange={(e) => setVolume(maskDecimal(e.target.value))} error={f.volume} />
           </div>
         </fieldset>
 

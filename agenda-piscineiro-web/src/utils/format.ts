@@ -80,6 +80,21 @@ export function parseMoney(text: string): number | null {
   return Number.isFinite(value) ? value : null;
 }
 
+/**
+ * Máscara de medidas enquanto digita: só números e uma vírgula, até 8 dígitos inteiros
+ * e 2 decimais. O ponto vira vírgula. Ex.: 'abc1.5x' -> '1,5'
+ */
+export function maskDecimal(text: string): string {
+  const clean = text.replace(/\./g, ',').replace(/[^\d,]/g, '');
+  const [int, ...rest] = clean.split(',');
+  const intPart = int.slice(0, 8);
+  return rest.length ? `${intPart || '0'},${rest.join('').slice(0, 2)}` : intPart;
+}
+
+/** Valor para preencher um campo de medida (sem separador de milhar): 1234.5 -> '1234,5' */
+export const decimalInput = (n: number | string | null) =>
+  n === null || n === '' ? '' : String(Number(n)).replace('.', ',');
+
 /** '1,40' ou '1.4' -> 1.4 (null se vazio) */
 export function parseDecimal(text: string): number | null {
   if (!text.trim()) return null;
