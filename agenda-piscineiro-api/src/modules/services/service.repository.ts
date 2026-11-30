@@ -7,7 +7,7 @@ const SELECT_SERVICE = `
          s.pool_id, p.description AS pool_description,
          s.scheduled_date, to_char(s.scheduled_time, 'HH24:MI') AS scheduled_time,
          s.description, s.recurrence, s.recurrence_frequency, s.recurrence_months,
-         s.status, s.execution_date,
+         s.status, s.execution_date, s.series_id,
          ${addressJson('a')} AS address
   FROM services s
   JOIN customers c ON c.customer_id = s.customer_id
@@ -23,6 +23,7 @@ export type ServiceRow = {
   status: 'agendado' | 'concluido' | 'cancelado';
   scheduled_date: string;
   scheduled_time: string;
+  series_id: number | null;
 };
 
 export type ServiceFilters = {
@@ -80,7 +81,7 @@ export async function findServicesByIds(db: Db, userId: number, ids: number[]) {
 
 export async function findServiceRow(db: Db, userId: number, id: number): Promise<ServiceRow | undefined> {
   const { rows } = await db.query<ServiceRow>(
-    `SELECT s.service_id, s.customer_id, s.pool_id, s.status, s.scheduled_date, s.scheduled_time::text
+    `SELECT s.service_id, s.customer_id, s.pool_id, s.status, s.scheduled_date, s.scheduled_time::text, s.series_id
      FROM services s JOIN customers c ON c.customer_id = s.customer_id
      WHERE c.user_id = $1 AND s.service_id = $2`,
     [userId, id],
@@ -125,6 +126,11 @@ export async function insertService(db: Db, data: CreateServiceInput, date: stri
       data.recurrence, data.recurrence_frequency, data.recurrence_months],
   );
   return rows[0].service_id;
+}
+
+/** Agrupa os atendimentos de um serviço recorrente (series_id = 1º atendimento) */
+export async function setSeries(db: Db, ids: number[]): Promise<void> {
+  await db.query('UPDATE services SET series_id = $1 WHERE service_id = ANY($2::int[])', [ids[0], ids]);
 }
 
 export async function updateService(db: Db, id: number, data: UpdateServiceInput): Promise<void> {

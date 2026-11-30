@@ -167,7 +167,11 @@ CREATE TABLE public.charges (
     is_recurring boolean DEFAULT false NOT NULL,
     recurrence_frequency public.charge_frequency_enum,
     payment_status public.payment_status_enum DEFAULT 'pendente'::public.payment_status_enum NOT NULL,
-    CONSTRAINT charges_amount_check CHECK ((amount >= (0)::numeric))
+    service_id integer,
+    installment_number smallint,
+    installment_total smallint,
+    CONSTRAINT charges_amount_check CHECK ((amount >= (0)::numeric)),
+    CONSTRAINT charges_installment_check CHECK ((((installment_number IS NULL) AND (installment_total IS NULL)) OR ((installment_number >= 1) AND (installment_number <= installment_total))))
 );
 
 
@@ -283,6 +287,7 @@ CREATE TABLE public.services (
     recurrence_months smallint,
     status public.service_status_enum DEFAULT 'agendado'::public.service_status_enum NOT NULL,
     execution_date date,
+    series_id integer,
     CONSTRAINT services_recurrence_months_check CHECK ((recurrence_months > 0))
 );
 
@@ -425,6 +430,16 @@ ALTER TABLE ONLY public.charges
 
 
 --
+-- Name: charges charges_service_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.charges
+    ADD CONSTRAINT charges_service_id_fkey FOREIGN KEY (service_id) REFERENCES public.services(service_id) ON DELETE SET NULL;
+
+CREATE INDEX charges_service_id_idx ON public.charges USING btree (service_id);
+
+
+--
 -- TOC entry 3284 (class 2606 OID 25916)
 -- Name: customers customers_address_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
@@ -476,6 +491,16 @@ ALTER TABLE ONLY public.services
 
 ALTER TABLE ONLY public.services
     ADD CONSTRAINT services_pool_id_fkey FOREIGN KEY (pool_id) REFERENCES public.pools(pool_id) ON DELETE RESTRICT;
+
+
+--
+-- Name: services services_series_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.services
+    ADD CONSTRAINT services_series_id_fkey FOREIGN KEY (series_id) REFERENCES public.services(service_id) ON DELETE SET NULL;
+
+CREATE INDEX services_series_id_idx ON public.services USING btree (series_id);
 
 
 -- Completed on 2026-10-23 20:25:41 -03

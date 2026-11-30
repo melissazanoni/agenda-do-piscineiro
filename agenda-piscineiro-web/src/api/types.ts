@@ -88,6 +88,31 @@ export type Charge = {
   recurrence_frequency: ChargeFrequency | null;
   payment_status: PaymentStatus;
   is_overdue: boolean;
+  service_id: number | null;
+  service_description: string | null;
+  service_date: string | null;
+  installment_number: number | null;
+  installment_total: number | null;
+};
+
+/** Total a pagar de cada cliente (tela de pagamentos) */
+export type CustomerBalance = {
+  customer_id: number;
+  customer_name: string;
+  charges_count: number;
+  pending_amount: number;
+  overdue_amount: number;
+  paid_amount: number;
+  next_due_date: string | null;
+};
+
+export type PaymentMode = 'mensal' | 'total';
+
+export type Installment = {
+  due_date: string;
+  amount: number;
+  installment_number: number | null;
+  installment_total: number | null;
 };
 
 export type ChargeSummary = {

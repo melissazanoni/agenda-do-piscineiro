@@ -27,6 +27,8 @@ export function Field({ label, error, id, className, ...props }: FieldProps) {
 // ---------- Campo de data (sempre DD/MM/AAAA, independente do idioma do navegador) ----------
 type DateFieldProps = {
   label: string;
+  /** Esconde o rótulo visualmente (continua acessível para leitores de tela). */
+  hideLabel?: boolean;
   name: string;
   /** Valor no formato da API: 'AAAA-MM-DD' ('' se vazio ou incompleto). */
   value: string;
@@ -39,7 +41,7 @@ type DateFieldProps = {
   className?: string;
 };
 
-export function DateField({ label, name, value, onChange, min, max, error, required, disabled, className }: DateFieldProps) {
+export function DateField({ label, hideLabel, name, value, onChange, min, max, error, required, disabled, className }: DateFieldProps) {
   const [text, setText] = useState(value ? formatDate(value) : '');
   const [localError, setLocalError] = useState<string | undefined>();
   const lastEmitted = useRef(value);
@@ -79,7 +81,7 @@ export function DateField({ label, name, value, onChange, min, max, error, requi
   const shownError = localError ?? error;
   return (
     <div className={`field ${className ?? ''}`}>
-      <label className="label" htmlFor={name}>{label}</label>
+      <label className={hideLabel ? 'sr-only' : 'label'} htmlFor={name}>{label}</label>
       <div className="date-input">
         <input
           id={name} name={name} type="text" inputMode="numeric" placeholder="DD/MM/AAAA" maxLength={10}
@@ -205,5 +207,24 @@ export function SearchIcon() {
       <circle cx="10.5" cy="7.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
       <path d="M6.6 11.4 2 16" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
+  );
+}
+
+// ---------- Cabeçalho de tabela que ordena ao clicar ----------
+type SortableThProps<K extends string> = {
+  label: string;
+  sortKey: K;
+  sort: { key: K; dir: 'asc' | 'desc'; toggle: (key: K) => void };
+};
+
+export function SortableTh<K extends string>({ label, sortKey, sort }: SortableThProps<K>) {
+  const active = sort.key === sortKey;
+  return (
+    <th aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+      <button type="button" className={`th-sort ${active ? 'th-sort--active' : ''}`} onClick={() => sort.toggle(sortKey)}>
+        {label}
+        <span className="th-sort__icon" aria-hidden="true">{active ? (sort.dir === 'asc' ? '▲' : '▼') : '↕'}</span>
+      </button>
+    </th>
   );
 }

@@ -28,6 +28,16 @@ export async function list(req: Request, res: Response): Promise<void> {
   res.json({ summary, charges });
 }
 
+/** Pagamentos agrupados por cliente (total a pagar de cada um) */
+export async function listCustomers(req: Request, res: Response): Promise<void> {
+  const day = today();
+  const [summary, customers] = await Promise.all([
+    repo.summarizeCharges(pool, req.userId!, day, {}),
+    repo.summarizeByCustomer(pool, req.userId!, day),
+  ]);
+  res.json({ summary, customers });
+}
+
 /** RF08 - Pagamentos de um cliente: GET /customers/:id/charges */
 export async function listByCustomer(req: Request, res: Response): Promise<void> {
   const customerId = parseId(req.params.id);

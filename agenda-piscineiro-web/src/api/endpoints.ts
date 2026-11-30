@@ -1,8 +1,8 @@
 // Uma função para cada rota da API usada pelas telas.
 import { api, query } from './client';
 import type {
-  Address, Charge, ChargeFrequency, ChargeSummary, Customer, CustomerType, DocumentType,
-  PaymentStatus, Pool, PoolFeatures, PoolType, Service, ServiceFrequency, ServiceStatus, User,
+  Address, Charge, ChargeFrequency, ChargeSummary, Customer, CustomerBalance, CustomerType, DocumentType,
+  Installment, PaymentMode, PaymentStatus, Pool, PoolFeatures, PoolType, Service, ServiceFrequency, ServiceStatus, User,
 } from './types';
 
 // ---------- Autenticação ----------
@@ -68,18 +68,36 @@ export type ServiceInput = {
   description: string;
 };
 
+export type ServicePaymentInput = {
+  amount: number;
+  due_date: string;
+  mode: PaymentMode; // usado só no recorrente: valor mensal ou total
+};
+
 export type NewServiceInput = ServiceInput & {
   recurrence: boolean;
   recurrence_frequency: ServiceFrequency | null;
   recurrence_months: number | null;
+  payment: ServicePaymentInput;
+  installments?: { amount: number; due_date: string }[]; // parcelas conferidas/ajustadas
 };
+
+/** Cobrança alterada junto com o serviço (sem charge_id = nova cobrança) */
+export type ServiceChargeInput = { charge_id?: number; amount: number; due_date: string };
+
+export type PaymentPreviewInput = Pick<NewServiceInput, 'recurrence' | 'recurrence_months' | 'payment'>;
 
 export const servicesApi = {
   list: (filters: { status?: ServiceStatus; customer_id?: number; from?: string; to?: string } = {}) =>
     api<Service[]>('/services' + query(filters)),
   get: (id: number) => api<Service>(`/services/${id}`),
-  create: (data: NewServiceInput) => api<{ total: number; services: Service[] }>('/services', 'POST', data),
-  update: (id: number, data: ServiceInput) => api<Service>(`/services/${id}`, 'PUT', data),
+  create: (data: NewServiceInput) =>
+    api<{ total: number; charges_total: number; services: Service[] }>('/services', 'POST', data),
+  paymentPreview: (data: PaymentPreviewInput) =>
+    api<{ installments: Installment[]; total_amount: number }>('/services/payment-preview', 'POST', data),
+  update: (id: number, data: ServiceInput & { charges?: ServiceChargeInput[] }) =>
+    api<Service>(`/services/${id}`, 'PUT', data),
+  charges: (id: number) => api<Charge[]>(`/services/${id}/charges`),
   conclude: (id: number) => api<Service>(`/services/${id}/conclude`, 'PATCH', {}),
   cancel: (id: number) => api<Service>(`/services/${id}/cancel`, 'PATCH', {}),
 };
@@ -96,6 +114,7 @@ export type ChargeInput = {
 export const chargesApi = {
   list: (filters: { customer_id?: number; status?: PaymentStatus } = {}) =>
     api<{ summary: ChargeSummary; charges: Charge[] }>('/charges' + query(filters)),
+  byCustomer: () => api<{ summary: ChargeSummary; customers: CustomerBalance[] }>('/charges/customers'),
   create: (data: ChargeInput) => api<Charge>('/charges', 'POST', data),
   setStatus: (id: number, payment_status: PaymentStatus) =>
     api<Charge>(`/charges/${id}/status`, 'PATCH', { payment_status }),
