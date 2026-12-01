@@ -6,7 +6,6 @@ import { Alert, Empty, Loading } from '../../components/ui';
 import { useLoad } from '../../hooks/useLoad';
 import { FREQUENCY_LABELS, formatDate, formatMoney } from '../../utils/format';
 
-/** Nesta aba "agendado" aparece como "Pendente" (ainda não executado) */
 const STATUS_TEXT: Record<ServiceStatus, string> = {
   agendado: 'Pendente', concluido: 'Concluído', cancelado: 'Cancelado',
 };
@@ -17,7 +16,7 @@ type ServiceGroup = {
   services: Service[]; // ordenados por data
 };
 
-/** Link para os detalhes do serviço (o "Voltar" de lá retorna para esta aba) */
+/** Link para os detalhes do serviço */
 const detailsUrl = (s: Service) => `/agenda/${s.service_id}?origem=cliente`;
 
 export function CustomerServicesTab({ customerId }: { customerId: number }) {
@@ -132,7 +131,7 @@ function RecurringItem({ group, amountByService }: { group: ServiceGroup; amount
   );
 }
 
-// ---------- Partes comuns ----------
+
 function ServiceColumns({ date, time, amount, children }: {
   date: string; time: string; amount: number | undefined; children: ReactNode;
 }) {

@@ -11,7 +11,7 @@ import {
   formatDate, formatMoney, plural, todayIso,
 } from '../../utils/format';
 
-/** Figma: "2.1.3 - Detalhes" (RN02, RN05) */
+/** Detalhes" (RN02, RN05) */
 export function ServiceDetailsPage() {
   const id = Number(useParams().id);
   const navigate = useNavigate();

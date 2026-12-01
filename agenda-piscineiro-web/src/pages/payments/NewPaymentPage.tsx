@@ -9,7 +9,7 @@ import { parseMoney } from '../../utils/format';
 
 type YesNo = 'sim' | 'nao';
 
-/** Figma: "2.3.1 Novo Pagamento" (RF07) */
+/** Pagamento*/
 export function NewPaymentPage() {
   const navigate = useNavigate();
   const location = useLocation();

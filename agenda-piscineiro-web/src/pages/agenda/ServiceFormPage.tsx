@@ -55,7 +55,7 @@ function rowErrorsFromApi(fieldErrors: Record<string, string>, sentRows: number[
   return result;
 }
 
-/** Figma: "2.1.1 Novo Servico", "2.1.2 Novo Servico Recorrente" e "2.1.4 - Editar serviço" (RF05) */
+/** Novo Servico, Novo Servico Recorrente, Editar serviço" (RF05) */
 export function ServiceFormPage() {
   const { id } = useParams();
   const editId = id ? Number(id) : null;

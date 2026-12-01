@@ -4,7 +4,7 @@ import { authApi } from '../../api/endpoints';
 import { Alert, Field } from '../../components/ui';
 import { useSubmit } from '../../hooks/useForm';
 
-/** Tela aberta pelo link do e-mail (não existe no Figma; segue o estilo de "Esqueceu Senha"). */
+/** Tela aberta pelo link do e-mail. */
 export function ResetPasswordPage() {
   const [params] = useSearchParams();
   const token = params.get('token') ?? '';

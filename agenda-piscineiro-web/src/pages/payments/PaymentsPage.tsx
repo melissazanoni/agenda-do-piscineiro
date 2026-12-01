@@ -10,7 +10,7 @@ import { formatDate, formatMoney } from '../../utils/format';
 
 const normalize = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-/** Figma: "2.3 Pagamentos" + "Status — Dropdown Aberto" (RF08, RF09, RN06) */
+/** Pagamentos, Status — Dropdown Aberto*/
 export function PaymentsPage() {
   const flash = useFlash();
   const [params, setParams] = useSearchParams();

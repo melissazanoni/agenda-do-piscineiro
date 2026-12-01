@@ -27,7 +27,7 @@ const NO_FEATURES: PoolFeatures = {
 
 type AddressChoice = 'customer' | 'other';
 
-/** Figma: "2.2.4 Nova Piscina", "2.2.5 End Alternativo" e "2.2.6 Editar Piscina" (RF04) */
+/** nova Piscina,End Alternativo" e Editar Piscina */
 export function PoolFormPage() {
   const params = useParams();
   const editId = params.id ? Number(params.id) : null;

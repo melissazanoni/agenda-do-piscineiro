@@ -4,7 +4,7 @@ import { Alert, Empty, Loading } from '../components/ui';
 import { useLoad } from '../hooks/useLoad';
 import { addDaysIso, formatLongDate, plural, todayIso } from '../utils/format';
 
-/** Figma: "2 - Dashboard" (RF12) */
+/** Dashboard */
 export function DashboardPage() {
   const today = todayIso();
   const tomorrow = addDaysIso(today, 1);

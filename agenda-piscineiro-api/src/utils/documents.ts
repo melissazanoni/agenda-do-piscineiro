@@ -1,5 +1,4 @@
-// Validação de CPF e CNPJ pelos dígitos verificadores.
-// O CNPJ aceita também o formato alfanumérico (Receita Federal, a partir de julho/2026).
+// Validação de CPF e CNPJ pelos dígitos verificadores
 
 export function normalizeDocument(type: 'CPF' | 'CNPJ', value: string): string {
   return type === 'CPF'

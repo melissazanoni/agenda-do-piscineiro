@@ -9,7 +9,7 @@ import { addDaysIso, formatDate, todayIso, weekdayName } from '../../utils/forma
 
 const VISIBLE_DAYS = 4; // 3 colunas inteiras + o começo da 4ª, como no protótipo
 
-/** Figma: "2.1 Agenda" (RF06) */
+/**Agenda" (RF06) */
 export function AgendaPage() {
   const today = todayIso();
   const flash = useFlash();
