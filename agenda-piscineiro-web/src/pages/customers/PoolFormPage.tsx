@@ -50,6 +50,7 @@ export function PoolFormPage() {
   const [number, setNumber] = useState('');
   const [city, setCity] = useState('');
   const [neighborhood, setNeighborhood] = useState('');
+  const [complement, setComplement] = useState('');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const { submitting, error, fieldErrors, setFieldErrors, run, clearOnChange } = useSubmit();
@@ -77,6 +78,7 @@ export function PoolFormPage() {
             setNumber(p.address.number ?? '');
             setCity(p.address.city ?? '');
             setNeighborhood(p.address.neighborhood ?? '');
+            setComplement(p.address.complement ?? '');
           }
         } else if (customerId) {
           setCustomerName((await customersApi.get(customerId)).name);
@@ -115,7 +117,7 @@ export function PoolFormPage() {
       last_sand_change: sandChange || null,
       use_customer_address: addressChoice === 'customer',
       address: addressChoice === 'other'
-        ? { street, number: number || null, city: city || null, neighborhood: neighborhood || null, complement: null }
+        ? { street, number: number || null, city: city || null, neighborhood: neighborhood || null, complement: complement || null }
         : undefined,
     };
 
@@ -237,6 +239,8 @@ export function PoolFormPage() {
               <Field label="Bairro" name="neighborhood" placeholder="Bairro" value={neighborhood}
                 onChange={(e) => setNeighborhood(e.target.value)} />
             </div>
+            <Field label="Complemento" name="complement" placeholder="Apto, bloco, referência..." maxLength={150}
+              value={complement} onChange={(e) => setComplement(e.target.value)} error={f['address.complement']} />
           </>
         )}
 
