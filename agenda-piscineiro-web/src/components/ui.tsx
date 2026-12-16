@@ -24,7 +24,7 @@ export function Field({ label, error, id, className, ...props }: FieldProps) {
   );
 }
 
-// ---------- Campo de data (sempre DD/MM/AAAA, independente do idioma do navegador) ----------
+// ---------- Campo de data ----------
 type DateFieldProps = {
   label: string;
   /** Esconde o rótulo visualmente (continua acessível para leitores de tela). */
@@ -107,7 +107,7 @@ export function DateField({ label, hideLabel, name, value, onChange, min, max, e
   );
 }
 
-// ---------- Campo de horário (sempre 24h, HH:MM, independente do idioma do navegador) ----------
+// ---------- Campo de horário ----------
 type TimeFieldProps = {
   label: string;
   name: string;

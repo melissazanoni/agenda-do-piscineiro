@@ -7,7 +7,7 @@ import { formatDocument, maskDocument, maskPhone } from '../../utils/format';
 
 type DocChoice = 'CPF' | 'CNPJ' | 'none';
 
-/** Figma: "2.2.1 - Novo Cliente", "2.2.1.1 Novo Cliente - CNPJ" e "2.2.3 Editar Cliente" (RF03) */
+/** Novo Cliente, Editar Cliente*/
 export function CustomerFormPage() {
   const { id } = useParams();
   const editId = id ? Number(id) : null;

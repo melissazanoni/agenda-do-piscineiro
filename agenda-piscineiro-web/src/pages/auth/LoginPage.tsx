@@ -5,7 +5,7 @@ import { PublicHeader } from '../../components/AppLayout';
 import { Alert, Field } from '../../components/ui';
 import { useSubmit } from '../../hooks/useForm';
 
-/** Figma: "1 - Login" */
+/** "1 - Login" */
 export function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();

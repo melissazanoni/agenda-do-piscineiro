@@ -4,7 +4,7 @@ import { useAuth } from '../../auth/AuthContext';
 import { Alert, Field } from '../../components/ui';
 import { useSubmit } from '../../hooks/useForm';
 
-/** Figma: "1.1 Cadastro" */
+/** "1.1 Cadastro" */
 export function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();

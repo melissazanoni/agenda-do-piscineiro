@@ -4,7 +4,7 @@ import { authApi } from '../../api/endpoints';
 import { Alert, Field } from '../../components/ui';
 import { useSubmit } from '../../hooks/useForm';
 
-/** Figma: "Esqueceu Senha — RN09" (formulário e tela de e-mail enviado) */
+/** "Esqueceu Senha — RN09" (formulário e tela de e-mail enviado) */
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);

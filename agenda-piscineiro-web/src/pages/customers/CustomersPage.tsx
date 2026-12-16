@@ -6,7 +6,7 @@ import { useFlash } from '../../hooks/useFlash';
 import { useLoad } from '../../hooks/useLoad';
 import { plural } from '../../utils/format';
 
-/** Figma: "2.2 Clientes" (RF11) */
+/** Clientes */
 export function CustomersPage() {
   const flash = useFlash();
   const [search, setSearch] = useState('');

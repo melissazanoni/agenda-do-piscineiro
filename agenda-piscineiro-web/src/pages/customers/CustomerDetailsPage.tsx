@@ -12,7 +12,7 @@ import { CustomerServicesTab } from './CustomerServicesTab';
 
 type Tab = 'piscinas' | 'servicos';
 
-/** Figma: "2.2.2 - Dados Cliente" */
+/** Dados Cliente*/
 export function CustomerDetailsPage() {
   const id = Number(useParams().id);
   const navigate = useNavigate();
