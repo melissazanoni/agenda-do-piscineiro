@@ -6,6 +6,15 @@ export const addressJson = (alias: string) => `json_build_object(
   'address_id', ${alias}.address_id, 'street', ${alias}.street, 'number', ${alias}.number,
   'neighborhood', ${alias}.neighborhood, 'city', ${alias}.city, 'complement', ${alias}.complement)`;
 
+/** Busca os dados de um endereço (usado para copiar o endereço do cliente para a piscina). */
+export async function findAddressById(db: Db, id: number): Promise<AddressInput> {
+  const { rows } = await db.query<AddressInput>(
+    'SELECT street, number, neighborhood, city, complement FROM addresses WHERE address_id = $1',
+    [id],
+  );
+  return rows[0];
+}
+
 export async function insertAddress(db: Db, a: AddressInput): Promise<number> {
   const { rows } = await db.query<{ address_id: number }>(
     `INSERT INTO addresses (street, number, neighborhood, city, complement)

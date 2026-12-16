@@ -62,18 +62,16 @@ export async function updatePool(db: Db, id: number, addressId: number, data: Po
   );
 }
 
-/** Verifica se a piscina possui serviços agendados (permite excluir se tiver apenas concluídos ou cancelados). */
+/** Verifica se a piscina possui qualquer serviço vinculado (agendado, concluído ou cancelado). */
 export async function poolHasServices(db: Db, id: number): Promise<boolean> {
   const { rowCount } = await db.query(
-    `SELECT 1 FROM services WHERE pool_id = $1 AND status = 'agendado' LIMIT 1`,
+    `SELECT 1 FROM services WHERE pool_id = $1 LIMIT 1`,
     [id],
   );
   return (rowCount ?? 0) > 0;
 }
 
-/** Remove as cobranças dos serviços e o histórico de serviços (concluídos/cancelados) antes de excluir a piscina. */
+/** Exclui a piscina. Só deve ser chamada quando não há serviços vinculados (o histórico é preservado). */
 export async function deletePool(db: Db, id: number): Promise<void> {
-  await db.query('DELETE FROM charges WHERE service_id IN (SELECT service_id FROM services WHERE pool_id = $1)', [id]);
-  await db.query('DELETE FROM services WHERE pool_id = $1', [id]);
   await db.query('DELETE FROM pools WHERE pool_id = $1', [id]);
 }

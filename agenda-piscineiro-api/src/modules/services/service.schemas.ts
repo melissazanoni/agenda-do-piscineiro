@@ -83,10 +83,6 @@ export const updateServiceSchema = z.object({
 });
 export type UpdateServiceInput = z.infer<typeof updateServiceSchema>;
 
-export const concludeServiceSchema = z.object({
-  execution_date: dateString.optional(),
-});
-
 /**
  * Cancelamento (RN05).
  * scope (só para serviço recorrente):

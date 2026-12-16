@@ -10,7 +10,7 @@ import { buildInstallments, serviceForInstallment } from './payments';
 import { generateOccurrences } from './recurrence';
 import * as repo from './service.repository';
 import {
-  cancelServiceSchema, concludeServiceSchema, createServiceSchema, paymentPreviewSchema, serviceListQuery, updateServiceSchema, upcomingQuery,
+  cancelServiceSchema, createServiceSchema, paymentPreviewSchema, serviceListQuery, updateServiceSchema, upcomingQuery,
 } from './service.schemas';
 
 const notFound = () => new AppError('Serviço não encontrado.', 404);
@@ -166,11 +166,10 @@ export async function charges(req: Request, res: Response): Promise<void> {
   res.json(await listChargesForService(pool, req.userId!, today(), id));
 }
 
-/** RN02 - Concluir serviço (registra a data de execução) */
+/** RN02 - Concluir serviço (a data de execução é sempre a data de hoje) */
 export async function conclude(req: Request, res: Response): Promise<void> {
   const id = parseId(req.params.id);
   const current = await getServiceOr404(req.userId!, id);
-  const { execution_date } = concludeServiceSchema.parse(req.body ?? {});
   const currentDate = today();
 
   if (current.status === 'concluido') throw new AppError('Este serviço já foi concluído.', 400);
@@ -179,13 +178,7 @@ export async function conclude(req: Request, res: Response): Promise<void> {
     throw new AppError('Não é possível concluir um serviço agendado para uma data futura.', 400);
   }
 
-  const executionDate = execution_date ?? currentDate;
-  if (executionDate > currentDate) throw new AppError('A data de execução não pode ser futura.', 400);
-  if (executionDate < current.scheduled_date) {
-    throw new AppError('A data de execução não pode ser anterior à data agendada.', 400);
-  }
-
-  await repo.concludeService(pool, id, executionDate);
+  await repo.concludeService(pool, id, currentDate);
   res.json(await repo.findServiceById(pool, req.userId!, id));
 }
 

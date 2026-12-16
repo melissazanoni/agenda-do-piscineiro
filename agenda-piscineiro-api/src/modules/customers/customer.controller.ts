@@ -40,14 +40,17 @@ export async function update(req: Request, res: Response): Promise<void> {
   res.json(await repo.findCustomerById(pool, req.userId!, id));
 }
 
-/** RF03 - Excluir cliente (somente se não tiver serviços agendados; concluídos, cancelados e cobranças são apagados junto) */
+/** RF03 / RN10 - Excluir cliente somente se não houver serviços nem cobranças vinculados */
 export async function remove(req: Request, res: Response): Promise<void> {
   const id = parseId(req.params.id);
 
   await withTransaction(async (tx) => {
     if (!(await repo.findCustomerAddressId(tx, req.userId!, id))) throw notFound();
     if (await repo.customerHasServices(tx, id)) {
-      throw new AppError('Não é possível excluir: o cliente possui serviços agendados. Conclua ou cancele esses serviços antes.', 409);
+      throw new AppError('Não é possível excluir o cliente: existem serviços vinculados.', 409);
+    }
+    if (await repo.customerHasCharges(tx, id)) {
+      throw new AppError('Não é possível excluir o cliente: existem cobranças vinculadas.', 409);
     }
     const addressIds = await repo.listCustomerAddressIds(tx, req.userId!, id);
     await repo.deleteCustomer(tx, id);

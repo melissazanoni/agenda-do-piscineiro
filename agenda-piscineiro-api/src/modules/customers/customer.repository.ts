@@ -67,18 +67,25 @@ export async function listCustomerAddressIds(db: Db, userId: number, id: number)
   return rows.map((r) => r.address_id);
 }
 
-/** Verifica se o cliente possui serviços agendados (permite excluir se tiver apenas concluídos ou cancelados). */
+/** Verifica se o cliente possui qualquer serviço vinculado (agendado, concluído ou cancelado). */
 export async function customerHasServices(db: Db, id: number): Promise<boolean> {
   const { rowCount } = await db.query(
-    `SELECT 1 FROM services WHERE customer_id = $1 AND status = 'agendado' LIMIT 1`,
+    `SELECT 1 FROM services WHERE customer_id = $1 LIMIT 1`,
     [id],
   );
   return (rowCount ?? 0) > 0;
 }
 
-/** Remove as cobranças e o histórico de serviços (concluídos/cancelados) antes de excluir o cliente, para liberar as FKs. */
+/** Verifica se o cliente possui alguma cobrança vinculada (inclusive cobranças sem serviço). */
+export async function customerHasCharges(db: Db, id: number): Promise<boolean> {
+  const { rowCount } = await db.query(
+    `SELECT 1 FROM charges WHERE customer_id = $1 LIMIT 1`,
+    [id],
+  );
+  return (rowCount ?? 0) > 0;
+}
+
+/** Exclui o cliente. Só deve ser chamada quando não há serviços nem cobranças vinculados (o histórico é preservado). */
 export async function deleteCustomer(db: Db, id: number): Promise<void> {
-  await db.query('DELETE FROM charges WHERE customer_id = $1', [id]);
-  await db.query('DELETE FROM services WHERE customer_id = $1', [id]);
   await db.query('DELETE FROM customers WHERE customer_id = $1', [id]); // piscinas apagadas em cascata
 }

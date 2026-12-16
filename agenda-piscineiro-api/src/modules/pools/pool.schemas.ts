@@ -30,7 +30,7 @@ const poolFields = {
   has_infinity_edge: flag,
   has_timer: flag,
   has_uv_treatment: flag,
-  /** "Usar endereço do cliente": a piscina recebe o mesmo address_id do cliente. */
+  /** "Usar endereço do cliente": copia o endereço do cliente para um registro próprio da piscina. */
   use_customer_address: z.boolean().default(false),
   address: addressSchema.optional(),
 };
