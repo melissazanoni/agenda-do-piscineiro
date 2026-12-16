@@ -115,7 +115,7 @@ export async function findScheduleConflicts(
      JOIN customers c ON c.customer_id = s.customer_id
      WHERE c.user_id = $4
        AND s.status <> 'cancelado'
-       AND ABS(EXTRACT(EPOCH FROM (s.scheduled_time - $1::time))) < 300
+       AND ABS(EXTRACT(EPOCH FROM (s.scheduled_time - $1::time))) < 900 -- 15 minutos
        AND s.scheduled_date = ANY($2::date[])
        AND ($3::int IS NULL OR s.service_id <> $3)
      ORDER BY s.scheduled_date, s.scheduled_time`,

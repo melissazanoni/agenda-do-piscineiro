@@ -250,7 +250,7 @@ POST /pools
   "use_customer_address": true
 }
 ```
-Para um endereço diferente, envie `"use_customer_address": false` e o objeto `"address"`. No lugar das medidas, pode enviar só `"volume"`.
+Com `"use_customer_address": true`, a API copia o endereço do cliente para um registro próprio da piscina (cliente e piscina ficam com endereços separados). Para um endereço diferente, envie `"use_customer_address": false` e o objeto `"address"`. No lugar das medidas, pode enviar só `"volume"`.
 
 **Agendar serviço recorrente** (toda semana, por 2 meses)
 ```json
@@ -288,12 +288,12 @@ POST /charges
 | Regra | No backend | Nas telas |
 | --- | --- | --- |
 | RN01 | `services` exige cliente e piscina (FK). Ao agendar, confere se a piscina é daquele cliente. | O serviço só deixa escolher piscinas do cliente selecionado. |
-| RN02 | Não conclui serviço com data futura. A data de execução é hoje e não pode ser futura. O banco exige `execution_date` quando o status é `concluido`. | "Concluir" só fica liberado a partir do dia do serviço. |
+| RN02 | Não conclui serviço com data futura. A data de execução é sempre a data de hoje (a API não aceita outra). O banco exige `execution_date` quando o status é `concluido`. | "Concluir" só fica liberado a partir do dia do serviço. |
 | RN03 | Não agenda nem remarca para data/horário que já passou (fuso `America/Sao_Paulo`). | O campo de data não aceita dias passados. |
-| RN04 | Verificado antes de salvar e garantido pelo índice único `services_unique_schedule`. Serviços cancelados liberam o horário. | Mostra as datas em conflito. |
+| RN04 | Intervalo mínimo de 15 minutos entre agendamentos no mesmo dia, verificado antes de salvar (criar e alterar). Serviços cancelados liberam o horário. | Mostra as datas em conflito. |
 | RN05 | Enum `agendado / concluido / cancelado`. Só serviços agendados podem ser alterados, concluídos ou cancelados. | Status e botões Editar / Concluir / Cancelar nos detalhes. |
 | RN06 | Enum `pendente / pago`, alterado por `PATCH /charges/:id/status`. | Lista suspensa Pendente / Pago no histórico financeiro. |
 | RN07 | Ver observações abaixo. | |
 | RN08 | `UNIQUE` no e-mail, com verificação antes de cadastrar. O e-mail é salvo em minúsculas. | O cadastro avisa quando o e-mail já existe. |
 | RN09 | Middleware `ensureAuthenticated` em todas as rotas internas. | Sem login, qualquer tela interna redireciona para `/login`. |
-| RN10 | Exclusão bloqueada se houver serviços (código + `ON DELETE RESTRICT`). | Mostra o aviso da API ao tentar excluir. |
+| RN10 | Exclusão de piscina ou cliente bloqueada se houver qualquer serviço vinculado, de qualquer status; cliente também se houver cobranças (código + `ON DELETE RESTRICT`). O histórico nunca é apagado. | Mostra o aviso da API ao tentar excluir. |

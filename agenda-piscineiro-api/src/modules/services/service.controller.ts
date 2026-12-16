@@ -35,7 +35,7 @@ async function validateSchedule(
   if (conflicts.length > 0) {
     const details = conflicts.map((c) => `${formatBr(c.scheduled_date)} às ${c.scheduled_time}`).join(', ');
     throw new AppError(
-      `Já existe serviço agendado com menos de 5 minutos de intervalo em: ${details}.`, 409, // RN04
+      `Já existe serviço agendado com menos de 15 minutos de intervalo em: ${details}.`, 409, // RN04
     );
   }
 }

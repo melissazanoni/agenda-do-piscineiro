@@ -49,8 +49,10 @@ export async function summarizeCharges(db: Db, userId: number, today: string, f:
   return rows[0];
 }
 
-/** Pagamentos agrupados por cliente: quanto cada um tem a pagar */
-export async function summarizeByCustomer(db: Db, userId: number, today: string) {
+/** Pagamentos agrupados por cliente: quanto cada um tem a pagar (opcional: período pelo vencimento) */
+export async function summarizeByCustomer(
+  db: Db, userId: number, today: string, period: Pick<ChargeFilters, 'from' | 'to'> = {},
+) {
   const { rows } = await db.query(
     `SELECT c.customer_id, c.name AS customer_name,
             COUNT(*)::int                                                                         AS charges_count,
@@ -62,9 +64,11 @@ export async function summarizeByCustomer(db: Db, userId: number, today: string)
      FROM charges ch
      JOIN customers c ON c.customer_id = ch.customer_id
      WHERE c.user_id = $2
+       AND ($3::date IS NULL OR ch.due_date >= $3)
+       AND ($4::date IS NULL OR ch.due_date <= $4)
      GROUP BY c.customer_id, c.name
      ORDER BY c.name`,
-    [today, userId],
+    [today, userId, period.from ?? null, period.to ?? null],
   );
   return rows;
 }

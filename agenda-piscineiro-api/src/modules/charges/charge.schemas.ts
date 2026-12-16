@@ -32,10 +32,15 @@ export type CreateChargeInput = z.infer<typeof createChargeSchema>;
 
 export const chargeStatusSchema = z.object({ payment_status: z.enum(PAYMENT_STATUS) });
 
-export const chargeListQuery = z.object({
-  customer_id: z.coerce.number().int().positive().optional(),
-  status: z.enum(PAYMENT_STATUS).optional(),
-  from: dateString.optional(),
-  to: dateString.optional(),
-});
+export const chargeListQuery = z
+  .object({
+    customer_id: z.coerce.number().int().positive().optional(),
+    status: z.enum(PAYMENT_STATUS).optional(),
+    from: dateString.optional(), // período: vencimento a partir de
+    to: dateString.optional(), //   período: vencimento até
+  })
+  .refine((f) => !f.from || !f.to || f.from <= f.to, {
+    path: ['to'],
+    message: 'A data final do período não pode ser anterior à data inicial.',
+  });
 export type ChargeFilters = z.infer<typeof chargeListQuery>;

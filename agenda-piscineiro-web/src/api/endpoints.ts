@@ -119,9 +119,10 @@ export type ChargeInput = {
 };
 
 export const chargesApi = {
-  list: (filters: { customer_id?: number; status?: PaymentStatus } = {}) =>
+  list: (filters: { customer_id?: number; status?: PaymentStatus; from?: string; to?: string } = {}) =>
     api<{ summary: ChargeSummary; charges: Charge[] }>('/charges' + query(filters)),
-  byCustomer: () => api<{ summary: ChargeSummary; customers: CustomerBalance[] }>('/charges/customers'),
+  byCustomer: (period: { from?: string; to?: string } = {}) =>
+    api<{ summary: ChargeSummary; customers: CustomerBalance[] }>('/charges/customers' + query(period)),
   create: (data: ChargeInput) => api<Charge>('/charges', 'POST', data),
   setStatus: (id: number, payment_status: PaymentStatus) =>
     api<Charge>(`/charges/${id}/status`, 'PATCH', { payment_status }),

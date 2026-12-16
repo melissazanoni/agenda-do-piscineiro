@@ -2,13 +2,36 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { chargesApi, customersApi } from '../../api/endpoints';
 import type { Charge, ChargeSummary, Customer, CustomerBalance, PaymentStatus } from '../../api/types';
-import { Alert, Empty, Field, Loading, SelectField, SortableTh } from '../../components/ui';
+import { Alert, DateField, Empty, Field, Loading, SelectField, SortableTh } from '../../components/ui';
 import { useFlash } from '../../hooks/useFlash';
 import { useLoad } from '../../hooks/useLoad';
 import { useSort } from '../../hooks/useSort';
 import { formatDate, formatMoney } from '../../utils/format';
 
 const normalize = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/** Período pelo vencimento ('' = sem limite). */
+type Period = { from: string; to: string };
+
+/** Só envia para a API as datas preenchidas. */
+const periodQuery = (p: Period) => ({ from: p.from || undefined, to: p.to || undefined });
+
+/** Campos "De" e "Até" usados nas duas telas de pagamentos. */
+function PeriodFields({ period, onChange }: { period: Period; onChange: (p: Period) => void }) {
+  return (
+    <div className="period-fields">
+      <DateField
+        label="De" name="period_from" value={period.from} max={period.to || undefined}
+        onChange={(from) => onChange({ ...period, from })}
+      />
+      <DateField
+        label="Até" name="period_to" value={period.to} min={period.from || undefined}
+        onChange={(to) => onChange({ ...period, to })}
+        error={period.from && period.to && period.from > period.to ? 'Deve ser igual ou posterior à data "De".' : undefined}
+      />
+    </div>
+  );
+}
 
 /** Pagamentos, Status — Dropdown Aberto*/
 export function PaymentsPage() {
@@ -19,6 +42,8 @@ export function PaymentsPage() {
   const [search, setSearch] = useState('');
   const [matches, setMatches] = useState<Customer[] | null>(null);
   const [searching, setSearching] = useState(false);
+  // Fica aqui para o período continuar o mesmo ao trocar entre a visão geral e a de um cliente
+  const [period, setPeriod] = useState<Period>({ from: '', to: '' });
 
   const customer = useLoad(
     () => (customerId ? customersApi.get(customerId) : Promise.resolve(null)),
@@ -99,10 +124,10 @@ export function PaymentsPage() {
               <button type="button" className="link link--sm" onClick={() => selectCustomer(null)}>Ver todos os clientes</button>
             </div>
           )}
-          <CustomerCharges customerId={customerId} />
+          <CustomerCharges customerId={customerId} period={period} onPeriodChange={setPeriod} />
         </>
       ) : (
-        <CustomersBalance nameFilter={search} />
+        <CustomersBalance nameFilter={search} period={period} onPeriodChange={setPeriod} />
       )}
     </div>
   );
@@ -123,8 +148,10 @@ function SummaryCards({ summary }: { summary: ChargeSummary | undefined }) {
 // ---------- Visão geral: total a pagar por cliente ----------
 type BalanceFilter = '' | 'a_pagar' | 'vencidos' | 'quitados';
 
-function CustomersBalance({ nameFilter }: { nameFilter: string }) {
-  const data = useLoad(() => chargesApi.byCustomer(), []);
+type PeriodProps = { period: Period; onPeriodChange: (p: Period) => void };
+
+function CustomersBalance({ nameFilter, period, onPeriodChange }: { nameFilter: string } & PeriodProps) {
+  const data = useLoad(() => chargesApi.byCustomer(periodQuery(period)), [period.from, period.to]);
   const [situation, setSituation] = useState<BalanceFilter>('');
 
   const filtered = useMemo(() => {
@@ -159,6 +186,7 @@ function CustomersBalance({ nameFilter }: { nameFilter: string }) {
             { value: 'quitados', label: 'Quitados' },
           ]}
         />
+        <PeriodFields period={period} onChange={onPeriodChange} />
       </div>
 
       {data.error && <div style={{ marginTop: 16 }}><Alert>{data.error}</Alert></div>}
@@ -207,8 +235,11 @@ type StatusFilter = '' | 'pendente' | 'vencido' | 'pago';
 
 const serviceLabel = (ch: Charge) => ch.service_description ?? 'Lançamento manual';
 
-function CustomerCharges({ customerId }: { customerId: number }) {
-  const charges = useLoad(() => chargesApi.list({ customer_id: customerId }), [customerId]);
+function CustomerCharges({ customerId, period, onPeriodChange }: { customerId: number } & PeriodProps) {
+  const charges = useLoad(
+    () => chargesApi.list({ customer_id: customerId, ...periodQuery(period) }),
+    [customerId, period.from, period.to],
+  );
   const [updateError, setUpdateError] = useState<string | null>(null);
   const [status, setStatus] = useState<StatusFilter>('');
   const [serviceFilter, setServiceFilter] = useState('');
@@ -266,6 +297,7 @@ function CustomerCharges({ customerId }: { customerId: number }) {
             { value: 'pago', label: 'Pagos' },
           ]}
         />
+        <PeriodFields period={period} onChange={onPeriodChange} />
       </div>
 
       {(charges.error || updateError) && <div style={{ marginTop: 16 }}><Alert>{charges.error ?? updateError}</Alert></div>}

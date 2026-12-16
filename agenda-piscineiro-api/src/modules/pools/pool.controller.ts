@@ -12,7 +12,7 @@ const notFound = () => new AppError('Piscina não encontrada.', 404);
 /** Lista piscinas (opcional: ?customer_id=1) */
 export async function list(req: Request, res: Response): Promise<void> {
   const { customer_id } = poolListQuery.parse(req.query);
-  repo.listPools(pool, req.userId!, customer_id)
+  res.json(await repo.listPools(pool, req.userId!, customer_id));
 }
 
 /** Piscinas de um cliente: GET /customers/:id/pools */
