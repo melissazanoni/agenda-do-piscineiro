@@ -105,7 +105,7 @@ export async function poolBelongsToCustomer(db: Db, userId: number, poolId: numb
   return (rowCount ?? 0) > 0;
 }
 
-/** RN04 - Datas em que já existe serviço não cancelado em um intervalo menor que 15 minutos */
+/** RN04 - Datas em que já existe serviço não cancelado em um intervalo menor que 30 minutos */
 export async function findScheduleConflicts(
   db: Db, userId: number, dates: string[], time: string, ignoreServiceId: number | null = null,
 ): Promise<ScheduleConflict[]> {
@@ -115,7 +115,7 @@ export async function findScheduleConflicts(
      JOIN customers c ON c.customer_id = s.customer_id
      WHERE c.user_id = $4
        AND s.status <> 'cancelado'
-       AND ABS(EXTRACT(EPOCH FROM (s.scheduled_time - $1::time))) < 900 -- 15 minutos
+       AND ABS(EXTRACT(EPOCH FROM (s.scheduled_time - $1::time))) < 1800 -- 30 minutos
        AND s.scheduled_date = ANY($2::date[])
        AND ($3::int IS NULL OR s.service_id <> $3)
      ORDER BY s.scheduled_date, s.scheduled_time`,
